@@ -55,8 +55,9 @@ function loadClassicScript(src: string): Promise<void> {
   });
 }
 
-// Load Wikipedia & NHS helpers first, then the exact Curio app script.
+// Load Wikipedia, NHS/MedlinePlus & OpenStax helpers first, then the exact Curio app script.
 loadClassicScript('/wikipedia.js')
   .then(() => loadClassicScript('/nhs.js'))
+  .then(() => loadClassicScript('/openstax.js'))
   .then(() => loadClassicScript('/app.js'))
   .catch((err) => console.error('[Curio] Boot error:', err));

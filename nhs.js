@@ -13,7 +13,20 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const API_BASE = '/api/medical';
+  // Optional hosted backend URL (e.g. "https://curio-api.onrender.com") when frontend
+  // is deployed separately on Netlify. Leave empty for same-origin local dev.
+  const HOSTED_BACKEND_URL = '';
+
+  function getApiBase() {
+    const envUrl =
+      (typeof window !== 'undefined' &&
+        window.__CURIO_ENV__ &&
+        window.__CURIO_ENV__.apiBaseUrl) ||
+      HOSTED_BACKEND_URL ||
+      '';
+    const clean = String(envUrl).trim().replace(/\/+$/, '');
+    return clean ? `${clean}/api/medical` : '/api/medical';
+  }
 
   class NhsClientError extends Error {
     constructor(status, code, message) {
@@ -25,9 +38,10 @@
   }
 
   async function requestJson(path) {
+    const apiBase = getApiBase();
     let response;
     try {
-      response = await fetch(`${API_BASE}${path}`, {
+      response = await fetch(`${apiBase}${path}`, {
         method: 'GET',
         headers: { Accept: 'application/json' },
       });
@@ -35,7 +49,7 @@
       throw new NhsClientError(
         0,
         'BACKEND_OFFLINE',
-        'Cannot reach the local Curio backend server. Start it with "npm start" in the Curio folder and try again.'
+        'Cannot reach the Curio backend server. Make sure the backend is running (or set your Render URL).'
       );
     }
 

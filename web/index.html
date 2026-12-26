@@ -100,10 +100,19 @@
                 draggable="false"
               />
             </button>
+
+            <button class="switcher-option-btn" id="switcherOptionOpenStax" type="button" aria-label="Switch to OpenStax business & startup library">
+              <img
+                src="/imgs/topnav-openstax.svg"
+                alt="OpenStax"
+                class="switcher-option-icon switcher-option-icon--openstax"
+                draggable="false"
+              />
+            </button>
           </div>
         </div>
 
-        <!-- Crisp divider line shown on Auth (Screen 4), Notes (Screen 5), Reader, NHS, and MedlinePlus -->
+        <!-- Crisp divider line shown on Auth (Screen 4), Notes (Screen 5), Reader, NHS, MedlinePlus, and OpenStax -->
         <div class="header-divider" aria-hidden="true"></div>
       </header>
 
@@ -678,6 +687,52 @@
           </div>
         </section>
 
+        <!-- SCREEN 9: OPENSTAX BUSINESS & STARTUP EDUCATION PLATFORM -->
+        <section class="view view-openstax" id="viewOpenStax" aria-label="OpenStax Business & Startup Education Platform" aria-hidden="true">
+          <!-- Sub-navigation bar -->
+          <nav class="os-subnav" aria-label="OpenStax navigation">
+            <div class="os-subnav-tabs" role="tablist">
+              <button type="button" class="os-nav-tab is-active" data-os-view="home" role="tab" aria-selected="true">Hub</button>
+              <button type="button" class="os-nav-tab" data-os-view="learn" role="tab" aria-selected="false">Curriculum</button>
+              <button type="button" class="os-nav-tab" data-os-view="glossary" role="tab" aria-selected="false">Glossary</button>
+              <button type="button" class="os-nav-tab" data-os-view="search" role="tab" aria-selected="false">Search</button>
+            </div>
+            <button type="button" class="os-sidebar-toggle" id="osSidebarToggle" aria-label="Toggle curriculum sidebar" hidden>
+              Contents
+            </button>
+          </nav>
+
+          <!-- Main scrollable / multi-column OpenStax workspace -->
+          <div class="os-workspace" id="osWorkspace">
+            <div class="os-panel" id="osHomeView"></div>
+            <div class="os-panel os-learn-layout" id="osLearnView" hidden>
+              <aside class="os-sidebar" id="osSidebar" aria-label="Book curriculum"></aside>
+              <div class="os-sidebar-backdrop" id="osSidebarBackdrop" hidden></div>
+              <article class="os-reader-main" id="osReaderMain"></article>
+              <aside class="os-toc" id="osToc" aria-label="On this page"></aside>
+            </div>
+            <div class="os-panel" id="osGlossaryView" hidden></div>
+            <div class="os-panel" id="osSearchView" hidden></div>
+          </div>
+
+          <!-- Required OpenStax Attribution Footer -->
+          <footer class="os-footer">
+            <span>
+              Business &amp; startup textbooks provided by
+              <a href="https://openstax.org" target="_blank" rel="noopener noreferrer">OpenStax</a>
+              (Rice University) Â· Licensed under CC BY-NC-SA 4.0 Â· Access for free at
+              <a href="https://openstax.org" target="_blank" rel="noopener noreferrer">openstax.org</a>.
+            </span>
+          </footer>
+        </section>
+
+      </div>
+
+      <!-- Lightbox modal for zooming textbook diagrams & charts -->
+      <div class="os-lightbox" id="osLightbox" hidden role="dialog" aria-label="Figure preview">
+        <button type="button" class="os-lightbox-close" id="osLightboxClose" aria-label="Close preview">Ã—</button>
+        <img id="osLightboxImg" src="" alt="" />
+        <p id="osLightboxCaption"></p>
       </div>
 
       <!-- =========================================================

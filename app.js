@@ -67,8 +67,25 @@
   const switcherOptionWiki = document.getElementById('switcherOptionWiki');
   const switcherOptionNhs = document.getElementById('switcherOptionNhs');
   const switcherOptionMpl = document.getElementById('switcherOptionMpl');
+  const switcherOptionOpenStax = document.getElementById('switcherOptionOpenStax');
   const skipBtn = document.getElementById('skipBtn');
   const lookoutBtn = document.getElementById('lookoutBtn');
+
+  // OpenStax Business & Startup Education Platform
+  const osNavTabs = Array.from(document.querySelectorAll('.os-nav-tab'));
+  const osSidebarToggle = document.getElementById('osSidebarToggle');
+  const osHomeView = document.getElementById('osHomeView');
+  const osLearnView = document.getElementById('osLearnView');
+  const osSidebar = document.getElementById('osSidebar');
+  const osSidebarBackdrop = document.getElementById('osSidebarBackdrop');
+  const osReaderMain = document.getElementById('osReaderMain');
+  const osToc = document.getElementById('osToc');
+  const osGlossaryView = document.getElementById('osGlossaryView');
+  const osSearchView = document.getElementById('osSearchView');
+  const osLightbox = document.getElementById('osLightbox');
+  const osLightboxClose = document.getElementById('osLightboxClose');
+  const osLightboxImg = document.getElementById('osLightboxImg');
+  const osLightboxCaption = document.getElementById('osLightboxCaption');
 
   // NHS Medical Lookup
   const nhsSearchForm = document.getElementById('nhsSearchForm');
@@ -185,6 +202,17 @@
   let mplLastQuery = '';
   let mplLastResults = [];
   let mplRequestToken = 0;
+  let osInitialized = false;
+  let osCurrentSubView = 'home'; // 'home' | 'learn' | 'glossary' | 'search'
+  let osBooks = [];
+  let osActiveBookSlug = 'entrepreneurship';
+  let osActiveLessonSlug = '';
+  let osChaptersByBook = {};
+  let osLessonsByBook = {};
+  let osGlossaryLetter = 'all';
+  let osGlossaryQuery = '';
+  let osSearchQuery = '';
+  let osProgress = new Set();
   let notes = loadNotes();
   let activeNoteId = localStorage.getItem(STORAGE_KEYS.activeId) || null;
   let savedRange = null;
@@ -457,41 +485,55 @@
       brandIcon.src = 'imgs/MediaWiki-2020-logo.svg.webp';
       brandIcon.alt = 'MediaWiki logo';
       brandName.textContent = 'MediaWiki';
-      brandHomeBtn.setAttribute('aria-label', 'Switch between MediaWiki, Curio, NHS, and MedlinePlus');
+      brandHomeBtn.setAttribute('aria-label', 'Switch between MediaWiki, Curio, NHS, MedlinePlus, and OpenStax');
       switcherOptionCurio.hidden = false;
       switcherOptionWiki.hidden = true;
       switcherOptionNhs.hidden = false;
       switcherOptionMpl.hidden = false;
+      switcherOptionOpenStax.hidden = false;
     } else if (currentScreen === 'nhs') {
       brandIcon.src = 'imgs/National_Health_Service_(England)_logo.svg.webp';
       brandIcon.alt = 'NHS logo';
       brandName.textContent = 'Health';
-      brandHomeBtn.setAttribute('aria-label', 'Switch between NHS, Curio, MediaWiki, and MedlinePlus');
+      brandHomeBtn.setAttribute('aria-label', 'Switch between NHS, Curio, MediaWiki, MedlinePlus, and OpenStax');
       switcherOptionCurio.hidden = false;
       switcherOptionWiki.hidden = false;
       switcherOptionNhs.hidden = true;
       switcherOptionMpl.hidden = false;
+      switcherOptionOpenStax.hidden = false;
     } else if (currentScreen === 'medlineplus') {
       brandIcon.src = 'imgs/m_logo_primary.png';
       brandIcon.alt = 'MedlinePlus logo';
       brandName.textContent = 'MedlinePlus';
-      brandHomeBtn.setAttribute('aria-label', 'Switch between MedlinePlus, Curio, MediaWiki, and NHS');
+      brandHomeBtn.setAttribute('aria-label', 'Switch between MedlinePlus, Curio, MediaWiki, NHS, and OpenStax');
       switcherOptionCurio.hidden = false;
       switcherOptionWiki.hidden = false;
       switcherOptionNhs.hidden = false;
       switcherOptionMpl.hidden = true;
+      switcherOptionOpenStax.hidden = false;
+    } else if (currentScreen === 'openstax') {
+      brandIcon.src = 'imgs/topnav-openstax.svg';
+      brandIcon.alt = 'OpenStax logo';
+      brandName.textContent = 'OpenStax';
+      brandHomeBtn.setAttribute('aria-label', 'Switch between OpenStax, Curio, MediaWiki, NHS, and MedlinePlus');
+      switcherOptionCurio.hidden = false;
+      switcherOptionWiki.hidden = false;
+      switcherOptionNhs.hidden = false;
+      switcherOptionMpl.hidden = false;
+      switcherOptionOpenStax.hidden = true;
     } else {
       brandIcon.src = 'imgs/Notebook app.png';
       brandIcon.alt = 'Curio app icon';
       brandName.textContent = 'Curio';
       brandHomeBtn.setAttribute(
         'aria-label',
-        currentScreen === 'notes' ? 'Switch between Curio, MediaWiki, NHS, and MedlinePlus' : 'Curio Home'
+        currentScreen === 'notes' ? 'Switch between Curio, MediaWiki, NHS, MedlinePlus, and OpenStax' : 'Curio Home'
       );
       switcherOptionCurio.hidden = true;
       switcherOptionWiki.hidden = false;
       switcherOptionNhs.hidden = false;
       switcherOptionMpl.hidden = false;
+      switcherOptionOpenStax.hidden = false;
     }
   }
 
@@ -513,6 +555,7 @@
     const viewReader = document.getElementById('viewReader');
     const viewNhs = document.getElementById('viewNhs');
     const viewMedlinePlus = document.getElementById('viewMedlinePlus');
+    const viewOpenStax = document.getElementById('viewOpenStax');
 
     viewOnboarding.setAttribute('aria-hidden', String(!['0', '1', '2'].includes(currentScreen)));
     viewAuth.setAttribute('aria-hidden', String(currentScreen !== 'auth'));
@@ -520,6 +563,7 @@
     viewReader.setAttribute('aria-hidden', String(currentScreen !== 'reader'));
     viewNhs.setAttribute('aria-hidden', String(currentScreen !== 'nhs'));
     viewMedlinePlus.setAttribute('aria-hidden', String(currentScreen !== 'medlineplus'));
+    viewOpenStax.setAttribute('aria-hidden', String(currentScreen !== 'openstax'));
 
     if (currentScreen === '0' || currentScreen === '1' || currentScreen === '2') {
       setSlide(Number(currentScreen));
@@ -538,6 +582,9 @@
       }
     } else if (currentScreen === 'medlineplus') {
       renderDrawerUser();
+    } else if (currentScreen === 'openstax') {
+      renderDrawerUser();
+      initOpenStaxPlatform();
     }
 
     if (window.location.hash !== `#${currentScreen}`) {
@@ -592,7 +639,8 @@
       currentScreen === 'notes' ||
       currentScreen === 'reader' ||
       currentScreen === 'nhs' ||
-      currentScreen === 'medlineplus'
+      currentScreen === 'medlineplus' ||
+      currentScreen === 'openstax'
     ) {
       toggleSwitcher();
     } else if (currentScreen === 'auth') {
@@ -655,6 +703,11 @@
       mplClearBtn.hidden = false;
       runMedlinePlusSearch(selectedFromEditor);
     }
+  });
+
+  switcherOptionOpenStax.addEventListener('click', () => {
+    if (currentScreen === 'notes') saveCurrentNote(false);
+    setScreen('openstax');
   });
 
   document.addEventListener('pointerdown', (e) => {
@@ -2632,6 +2685,584 @@
   });
 
   /* -------------------------------------------------------------------
+     SCREEN 9: OPENSTAX BUSINESS & STARTUP EDUCATION PLATFORM
+     ------------------------------------------------------------------- */
+  function getOsService() {
+    return window.CurioOpenStax || null;
+  }
+
+  function closeOsSidebarMobile() {
+    osLearnView.classList.remove('is-sidebar-open');
+    osSidebarBackdrop.hidden = true;
+  }
+
+  osSidebarToggle.addEventListener('click', () => {
+    const open = !osLearnView.classList.contains('is-sidebar-open');
+    osLearnView.classList.toggle('is-sidebar-open', open);
+    osSidebarBackdrop.hidden = !open;
+  });
+
+  osSidebarBackdrop.addEventListener('click', closeOsSidebarMobile);
+
+  osLightboxClose.addEventListener('click', () => {
+    osLightbox.hidden = true;
+  });
+  osLightbox.addEventListener('click', (e) => {
+    if (e.target === osLightbox) osLightbox.hidden = true;
+  });
+
+  function switchOsSubView(viewName) {
+    osCurrentSubView = viewName;
+    osHomeView.hidden = viewName !== 'home';
+    osLearnView.hidden = viewName !== 'learn';
+    osGlossaryView.hidden = viewName !== 'glossary';
+    osSearchView.hidden = viewName !== 'search';
+    osSidebarToggle.hidden = viewName !== 'learn';
+
+    osNavTabs.forEach((tab) => {
+      const active = tab.dataset.osView === viewName;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+
+    closeOsSidebarMobile();
+
+    if (viewName === 'home') renderOsHome();
+    if (viewName === 'learn') openOsLesson(osActiveBookSlug, osActiveLessonSlug);
+    if (viewName === 'glossary') renderOsGlossary();
+    if (viewName === 'search') renderOsSearch();
+  }
+
+  osNavTabs.forEach((tab) => {
+    tab.addEventListener('click', () => switchOsSubView(tab.dataset.osView));
+  });
+
+  async function ensureOsBookLoaded(bookSlug) {
+    const os = getOsService();
+    if (!os) return null;
+    if (osBooks.length === 0) {
+      osBooks = await os.fetchBooks();
+    }
+    const book = osBooks.find((b) => b.slug === bookSlug) || osBooks[0];
+    if (!book) return null;
+
+    if (!osChaptersByBook[book.slug]) {
+      const [chapters, lessons] = await Promise.all([
+        os.fetchChapters(book.id),
+        os.fetchLessonsOutline(book.id),
+      ]);
+      osChaptersByBook[book.slug] = chapters;
+      osLessonsByBook[book.slug] = lessons;
+    }
+    return book;
+  }
+
+  async function initOpenStaxPlatform() {
+    const os = getOsService();
+    if (!os) return;
+    if (osInitialized) {
+      return;
+    }
+    osInitialized = true;
+    osProgress = os.loadProgress();
+    osHomeView.innerHTML = '<div class="os-hub-inner"><div class="reader-skeleton"><div class="wiki-skel-line wiki-skel-line--title"></div><div class="wiki-skel-line"></div><div class="wiki-skel-line wiki-skel-line--short"></div></div></div>';
+
+    try {
+      osBooks = await os.fetchBooks();
+      await Promise.all(osBooks.map((b) => ensureOsBookLoaded(b.slug)));
+      if (osBooks[0]) {
+        osActiveBookSlug = osBooks[0].slug;
+        const firstLesson = (osLessonsByBook[osActiveBookSlug] || [])[0];
+        if (firstLesson) osActiveLessonSlug = firstLesson.slug;
+      }
+      switchOsSubView('home');
+    } catch (err) {
+      osInitialized = false;
+      osHomeView.innerHTML =
+        `<div class="os-hub-inner"><div class="reader-state-card"><h2 class="reader-state-title">Could not load OpenStax library</h2>` +
+        `<p class="reader-state-message">${os.escapeHtml(err && err.message ? err.message : 'Check your connection.')}</p></div></div>`;
+    }
+  }
+
+  function renderOsHome() {
+    const os = getOsService();
+    if (!os) return;
+    const esc = os.escapeHtml;
+
+    const categoryCards = os.CATEGORY_MAP.map((cat) =>
+      `<button type="button" class="os-cat-card" data-cat-id="${esc(cat.id)}">
+        <span class="os-cat-dot" style="background:${cat.accent}"></span>
+        <span class="os-cat-title">${esc(cat.title)}</span>
+        <span class="os-cat-sub">${esc(cat.subtitle)}</span>
+      </button>`
+    ).join('');
+
+    const bookCards = osBooks.map((book) => {
+      const chCount = (osChaptersByBook[book.slug] || []).filter((c) => c.chapter_number > 0).length;
+      const lsCount = (osLessonsByBook[book.slug] || []).length;
+      const completed = (osLessonsByBook[book.slug] || []).filter((l) => osProgress.has(l.id)).length;
+      return `<div class="os-book-card">
+        <span class="os-book-badge">${esc(book.license)}</span>
+        <h3 class="os-book-title">${esc(book.title)}</h3>
+        <p class="os-book-desc">${esc(book.description)}</p>
+        <div class="os-book-stats">${chCount} chapters · ${lsCount} lessons${completed ? ` · ${completed} completed` : ''}</div>
+        <button type="button" class="os-primary-btn os-start-book-btn" data-book-slug="${esc(book.slug)}">
+          ${completed ? 'Continue Reading' : 'Start Reading'}
+        </button>
+      </div>`;
+    }).join('');
+
+    osHomeView.innerHTML = `
+      <div class="os-hub-inner">
+        <div class="os-hero">
+          <h1 class="os-hero-title">Business &amp; Startup Library</h1>
+          <p class="os-hero-sub">
+            Two complete open-access OpenStax textbooks indexed for instant full-text search, structured reading, and business glossary lookup.
+          </p>
+          <form class="os-search-form" id="osHeroSearchForm">
+            <div class="os-search-pill">
+              <svg class="reader-search-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+                <line x1="13.4" y1="13.4" x2="17" y2="17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>
+              <input type="search" id="osHeroSearchInput" class="os-search-input" placeholder="Search equity, cash flow, MVP, marketing, leadership..." autocomplete="off" />
+              <button type="submit" class="os-search-btn">Search</button>
+            </div>
+          </form>
+        </div>
+
+        <section>
+          <h2 class="os-section-title">Explore by Business Aspect</h2>
+          <div class="os-category-grid">${categoryCards}</div>
+        </section>
+
+        <section>
+          <h2 class="os-section-title">Textbooks</h2>
+          <div class="os-books-grid">${bookCards}</div>
+        </section>
+      </div>
+    `;
+
+    const heroForm = osHomeView.querySelector('#osHeroSearchForm');
+    const heroInput = osHomeView.querySelector('#osHeroSearchInput');
+    heroForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      osSearchQuery = heroInput.value.trim();
+      switchOsSubView('search');
+    });
+
+    osHomeView.querySelectorAll('.os-cat-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const cat = os.CATEGORY_MAP.find((c) => c.id === card.dataset.catId);
+        if (!cat) return;
+        const chs = osChaptersByBook[cat.bookSlug] || [];
+        const targetCh = chs.find((c) => cat.chapterNumbers.includes(c.chapter_number));
+        const lessons = osLessonsByBook[cat.bookSlug] || [];
+        const targetLesson = targetCh
+          ? lessons.find((l) => l.chapter_id === targetCh.id)
+          : lessons[0];
+        if (targetLesson) {
+          osActiveBookSlug = cat.bookSlug;
+          osActiveLessonSlug = targetLesson.slug;
+          switchOsSubView('learn');
+        }
+      });
+    });
+
+    osHomeView.querySelectorAll('.os-start-book-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.bookSlug;
+        osActiveBookSlug = slug;
+        const lessons = osLessonsByBook[slug] || [];
+        if (lessons[0]) osActiveLessonSlug = lessons[0].slug;
+        switchOsSubView('learn');
+      });
+    });
+  }
+
+  function renderOsSidebar(bookSlug, activeLessonId) {
+    const os = getOsService();
+    const esc = os.escapeHtml;
+    const chapters = osChaptersByBook[bookSlug] || [];
+    const lessons = osLessonsByBook[bookSlug] || [];
+
+    const switcherHtml = `
+      <div class="os-book-switcher">
+        ${osBooks.map((b) => `
+          <button type="button" class="os-book-sw-btn${b.slug === bookSlug ? ' is-active' : ''}" data-sw-book="${esc(b.slug)}">
+            ${b.slug === 'entrepreneurship' ? 'Entrepreneurship' : 'Intro to Business'}
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    const groupsHtml = chapters.map((ch) => {
+      const chLessons = lessons.filter((l) => l.chapter_id === ch.id);
+      const hasActive = chLessons.some((l) => l.id === activeLessonId);
+      const prefix = ch.chapter_number > 0 ? `Ch ${ch.chapter_number}: ` : '';
+      return `
+        <div class="os-chapter-group${hasActive || ch.chapter_number <= 1 ? '' : ' is-collapsed'}">
+          <button type="button" class="os-chapter-btn">
+            <span>${esc(prefix + ch.title)}</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+          <div class="os-chapter-lessons">
+            ${chLessons.map((l) => {
+              const done = osProgress.has(l.id);
+              return `
+                <button type="button" class="os-lesson-link${l.id === activeLessonId ? ' is-active' : ''}" data-book="${esc(bookSlug)}" data-lesson="${esc(l.slug)}">
+                  <span>${done ? '<span class="os-lesson-done">✓</span>' : ''}${esc(l.title)}</span>
+                  <span class="os-lesson-time">${l.estimated_read_minutes}m</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    osSidebar.innerHTML = switcherHtml + groupsHtml;
+
+    osSidebar.querySelectorAll('.os-book-sw-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextSlug = btn.dataset.swBook;
+        const firstLesson = (osLessonsByBook[nextSlug] || [])[0];
+        if (firstLesson) openOsLesson(nextSlug, firstLesson.slug);
+      });
+    });
+
+    osSidebar.querySelectorAll('.os-chapter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.closest('.os-chapter-group').classList.toggle('is-collapsed');
+      });
+    });
+
+    osSidebar.querySelectorAll('.os-lesson-link').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeOsSidebarMobile();
+        openOsLesson(btn.dataset.book, btn.dataset.lesson);
+      });
+    });
+  }
+
+  async function openOsLesson(bookSlug, lessonSlug) {
+    const os = getOsService();
+    if (!os) return;
+    const esc = os.escapeHtml;
+
+    const book = await ensureOsBookLoaded(bookSlug);
+    if (!book) return;
+    const outline = osLessonsByBook[book.slug] || [];
+    const targetSlug = lessonSlug || (outline[0] && outline[0].slug);
+    if (!targetSlug) return;
+
+    osActiveBookSlug = book.slug;
+    osActiveLessonSlug = targetSlug;
+
+    osReaderMain.innerHTML = '<div class="os-reader-inner"><div class="reader-skeleton"><div class="wiki-skel-line wiki-skel-line--title"></div><div class="wiki-skel-line"></div><div class="wiki-skel-line"></div><div class="wiki-skel-line wiki-skel-line--short"></div></div></div>';
+    osReaderMain.scrollTop = 0;
+
+    try {
+      const lesson = await os.fetchLessonDetail(book.slug, targetSlug);
+      const chapters = osChaptersByBook[book.slug] || [];
+      const chapter = chapters.find((c) => c.id === lesson.chapter_id);
+      const lessonIdx = outline.findIndex((l) => l.id === lesson.id);
+      const prevLesson = lessonIdx > 0 ? outline[lessonIdx - 1] : null;
+      const nextLesson = lessonIdx >= 0 && lessonIdx < outline.length - 1 ? outline[lessonIdx + 1] : null;
+      const isDone = osProgress.has(lesson.id);
+
+      renderOsSidebar(book.slug, lesson.id);
+
+      const { html, toc } = os.renderMarkdownWithToc(lesson.content_markdown);
+      const objectives = Array.isArray(lesson.learning_objectives) ? lesson.learning_objectives : [];
+
+      osReaderMain.innerHTML = `
+        <div class="os-reader-inner">
+          <div class="os-breadcrumb">
+            ${esc(book.title)}${chapter ? ` · ${chapter.chapter_number > 0 ? `Chapter ${chapter.chapter_number}: ` : ''}${esc(chapter.title)}` : ''}
+          </div>
+          <h1 class="os-lesson-title">${esc(lesson.title)}</h1>
+          <div class="os-lesson-meta-row">
+            <span>${lesson.estimated_read_minutes} min read</span>
+            <button type="button" class="os-secondary-btn" id="osMarkDoneBtn">${isDone ? '✓ Completed' : 'Mark complete'}</button>
+            <button type="button" class="os-primary-btn" id="osSaveNoteBtn">Save to Look out</button>
+          </div>
+
+          ${objectives.length > 0 ? `
+            <div class="os-objectives-card">
+              <div class="os-objectives-title">Learning Objectives</div>
+              <ul class="os-objectives-list">
+                ${objectives.map((o) => `<li>${esc(o)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          <div class="os-article-body">${html}</div>
+
+          <div class="os-lesson-nav">
+            ${prevLesson
+              ? `<button type="button" class="os-secondary-btn" id="osPrevBtn">← ${esc(prevLesson.title.slice(0, 28))}${prevLesson.title.length > 28 ? '…' : ''}</button>`
+              : '<span></span>'}
+            ${nextLesson
+              ? `<button type="button" class="os-primary-btn" id="osNextBtn">${esc(nextLesson.title.slice(0, 28))}${nextLesson.title.length > 28 ? '…' : ''} →</button>`
+              : '<span></span>'}
+          </div>
+
+          <div class="os-lesson-attrib">
+            Source: <strong>${esc(book.title)}</strong> by ${esc(book.authors)} · Published by
+            <a href="https://openstax.org" target="_blank" rel="noopener noreferrer">OpenStax</a>
+            · Licensed under
+            <a href="${esc(book.license_url || 'https://creativecommons.org/licenses/by-nc-sa/4.0/')}" target="_blank" rel="noopener noreferrer">${esc(book.license)}</a>.
+            Access for free at <a href="${esc(book.source_url)}" target="_blank" rel="noopener noreferrer">${esc(book.source_url)}</a>.
+          </div>
+        </div>
+      `;
+
+      // Right-side "On This Page" ToC
+      if (toc.length > 0) {
+        osToc.innerHTML = `<div class="os-toc-title">On this page</div>` +
+          toc.map((t) => `<button type="button" class="os-toc-link${t.level === 3 ? ' os-toc-link--l3' : ''}" data-toc-id="${esc(t.id)}">${esc(t.text)}</button>`).join('');
+        osToc.querySelectorAll('.os-toc-link').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = osReaderMain.querySelector(`#${btn.dataset.tocId}`);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      } else {
+        osToc.innerHTML = '<div class="os-toc-title">On this page</div><p style="font-size:12px;color:var(--muted);">No subsections</p>';
+      }
+
+      // Diagram lightbox click
+      osReaderMain.querySelectorAll('.os-img').forEach((img) => {
+        img.addEventListener('click', () => {
+          osLightboxImg.src = img.src;
+          osLightboxImg.alt = img.alt;
+          osLightboxCaption.textContent = img.alt || '';
+          osLightbox.hidden = false;
+        });
+      });
+
+      const doneBtn = osReaderMain.querySelector('#osMarkDoneBtn');
+      doneBtn.addEventListener('click', () => {
+        if (osProgress.has(lesson.id)) osProgress.delete(lesson.id);
+        else osProgress.add(lesson.id);
+        os.saveProgress(osProgress);
+        doneBtn.textContent = osProgress.has(lesson.id) ? '✓ Completed' : 'Mark complete';
+        renderOsSidebar(book.slug, lesson.id);
+      });
+
+      osReaderMain.querySelector('#osSaveNoteBtn').addEventListener('click', () => {
+        const now = Date.now();
+        const noteText = `${lesson.title} (${book.title}) — ${lesson.summary || ''}`.trim();
+        const newNote = {
+          id: createId(),
+          content: noteText,
+          html: `<div><b>${escapeHtml(lesson.title)}</b></div><div>${escapeHtml(book.title)} · OpenStax</div>${lesson.summary ? `<div><br></div><div>${escapeHtml(lesson.summary)}</div>` : ''}`,
+          createdAt: now,
+          updatedAt: now,
+          sourceTitle: lesson.title,
+          sourceUrl: book.source_url,
+          synced: false,
+        };
+        notes.unshift(newNote);
+        sortNotesNewestFirst();
+        persistNotes();
+        upsertRemoteNote(newNote);
+        showToast('Saved to Look out', 1800);
+      });
+
+      if (prevLesson) {
+        osReaderMain.querySelector('#osPrevBtn').addEventListener('click', () => openOsLesson(book.slug, prevLesson.slug));
+      }
+      if (nextLesson) {
+        osReaderMain.querySelector('#osNextBtn').addEventListener('click', () => openOsLesson(book.slug, nextLesson.slug));
+      }
+    } catch (err) {
+      osReaderMain.innerHTML = `<div class="os-reader-inner"><div class="reader-state-card"><h2 class="reader-state-title">Could not load lesson</h2><p class="reader-state-message">${esc(err && err.message ? err.message : 'Please try again.')}</p></div></div>`;
+    }
+  }
+
+  async function renderOsGlossary() {
+    const os = getOsService();
+    if (!os) return;
+    const esc = os.escapeHtml;
+
+    osGlossaryView.innerHTML = '<div class="os-narrow-inner"><div class="reader-skeleton"><div class="wiki-skel-line wiki-skel-line--title"></div><div class="wiki-skel-line"></div></div></div>';
+    try {
+      const terms = await os.fetchAllGlossaryTerms();
+      const bookById = Object.fromEntries(osBooks.map((b) => [b.id, b]));
+      const lessonById = {};
+      Object.values(osLessonsByBook).forEach((arr) => arr.forEach((l) => { lessonById[l.id] = l; }));
+
+      const letters = ['all', ...'abcdefghijklmnopqrstuvwxyz'.split('')];
+
+      const paintList = () => {
+        const q = osGlossaryQuery.trim().toLowerCase();
+        const filtered = terms.filter((t) => {
+          if (osGlossaryLetter !== 'all' && !t.term.toLowerCase().startsWith(osGlossaryLetter)) return false;
+          if (q && !t.term.toLowerCase().includes(q) && !t.definition.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const grid = osGlossaryView.querySelector('#osGlossGrid');
+        const countEl = osGlossaryView.querySelector('#osGlossCount');
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'term' : 'terms'}`;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '<p class="drawer-empty">No matching glossary terms.</p>';
+          return;
+        }
+
+        grid.innerHTML = filtered.slice(0, 120).map((t) => {
+          const bk = bookById[t.book_id];
+          const ls = lessonById[t.lesson_id];
+          return `
+            <div class="os-gloss-card">
+              <div class="os-gloss-term">${os.highlightMatch(t.term, osGlossaryQuery)}</div>
+              <div class="os-gloss-def">${os.highlightMatch(t.definition, osGlossaryQuery)}</div>
+              <div class="os-gloss-meta">
+                <span>${esc(bk ? (bk.slug === 'entrepreneurship' ? 'Entrepreneurship' : 'Intro to Business') : '')}</span>
+                ${ls && bk ? `<button type="button" class="os-gloss-link" data-book="${esc(bk.slug)}" data-lesson="${esc(ls.slug)}">Open lesson →</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.os-gloss-link').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            osActiveBookSlug = btn.dataset.book;
+            osActiveLessonSlug = btn.dataset.lesson;
+            switchOsSubView('learn');
+          });
+        });
+      };
+
+      osGlossaryView.innerHTML = `
+        <div class="os-narrow-inner">
+          <h1 class="os-section-title" style="margin:0;">Business &amp; Startup Glossary</h1>
+          <div class="os-search-pill">
+            <input type="search" id="osGlossSearch" class="os-search-input" placeholder="Filter business terms or definitions..." value="${esc(osGlossaryQuery)}" />
+          </div>
+          <div class="os-alpha-bar">
+            ${letters.map((l) => `<button type="button" class="os-alpha-btn${osGlossaryLetter === l ? ' is-active' : ''}" data-gl="${l}">${l === 'all' ? 'All' : l.toUpperCase()}</button>`).join('')}
+          </div>
+          <div id="osGlossCount" class="nhs-list-meta"></div>
+          <div id="osGlossGrid" class="os-glossary-grid"></div>
+        </div>
+      `;
+
+      osGlossaryView.querySelector('#osGlossSearch').addEventListener('input', (e) => {
+        osGlossaryQuery = e.target.value;
+        paintList();
+      });
+
+      osGlossaryView.querySelectorAll('.os-alpha-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          osGlossaryLetter = btn.dataset.gl;
+          osGlossaryView.querySelectorAll('.os-alpha-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.gl === osGlossaryLetter));
+          paintList();
+        });
+      });
+
+      paintList();
+    } catch (err) {
+      osGlossaryView.innerHTML = `<div class="os-narrow-inner"><div class="reader-state-card"><h2 class="reader-state-title">Could not load glossary</h2><p class="reader-state-message">${esc(err && err.message ? err.message : 'Please try again.')}</p></div></div>`;
+    }
+  }
+
+  async function renderOsSearch() {
+    const os = getOsService();
+    if (!os) return;
+    const esc = os.escapeHtml;
+
+    osSearchView.innerHTML = `
+      <div class="os-narrow-inner">
+        <h1 class="os-section-title" style="margin:0;">Search Business &amp; Startup Library</h1>
+        <form id="osSearchPageForm" class="os-search-pill">
+          <input type="search" id="osSearchPageInput" class="os-search-input" placeholder="Search full-text lessons and glossary definitions..." value="${esc(osSearchQuery)}" />
+          <button type="submit" class="os-search-btn">Search</button>
+        </form>
+        <div id="osSearchResultsArea"></div>
+      </div>
+    `;
+
+    const resultsArea = osSearchView.querySelector('#osSearchResultsArea');
+    const input = osSearchView.querySelector('#osSearchPageInput');
+    const bookById = Object.fromEntries(osBooks.map((b) => [b.id, b]));
+    const lessonById = {};
+    Object.values(osLessonsByBook).forEach((arr) => arr.forEach((l) => { lessonById[l.id] = l; }));
+
+    const run = async (q) => {
+      const clean = String(q || '').trim();
+      osSearchQuery = clean;
+      if (!clean) {
+        resultsArea.innerHTML = '<p class="drawer-empty">Type any topic (like "cash flow", "equity", "pitch deck", or "SWOT") to search both textbooks and the glossary.</p>';
+        return;
+      }
+      resultsArea.innerHTML = '<div class="reader-skeleton"><div class="wiki-skel-line wiki-skel-line--title"></div><div class="wiki-skel-line"></div></div>';
+      try {
+        const res = await os.searchPlatform(clean);
+        const glossHtml = res.glossary.length > 0
+          ? `<h2 class="os-section-title" style="margin-top:8px;">Glossary Matches (${res.glossary.length})</h2>
+             <div class="os-glossary-grid">${res.glossary.map((g) => {
+               const bk = bookById[g.book_id];
+               const ls = lessonById[g.lesson_id];
+               return `<div class="os-gloss-card">
+                 <div class="os-gloss-term">${os.highlightMatch(g.term, clean)}</div>
+                 <div class="os-gloss-def">${os.highlightMatch(g.definition, clean)}</div>
+                 <div class="os-gloss-meta">
+                   <span>${esc(bk ? bk.title : '')}</span>
+                   ${ls && bk ? `<button type="button" class="os-gloss-link" data-book="${esc(bk.slug)}" data-lesson="${esc(ls.slug)}">Open lesson →</button>` : ''}
+                 </div>
+               </div>`;
+             }).join('')}</div>`
+          : '';
+
+        const lessonsHtml = res.lessons.length > 0
+          ? `<h2 class="os-section-title" style="margin-top:18px;">Lesson Matches (${res.lessons.length})</h2>
+             <div style="display:flex;flex-direction:column;gap:10px;">${res.lessons.map((l) => {
+               const bk = bookById[l.book_id];
+               return `<button type="button" class="os-cat-card" data-open-book="${esc(bk ? bk.slug : '')}" data-open-lesson="${esc(l.slug)}">
+                 <span class="os-cat-sub">${esc(bk ? bk.title : '')} · ${l.estimated_read_minutes} min read</span>
+                 <span class="os-cat-title">${os.highlightMatch(l.title, clean)}</span>
+                 <span class="os-cat-sub">${os.highlightMatch(l.summary || '', clean)}</span>
+               </button>`;
+             }).join('')}</div>`
+          : '';
+
+        resultsArea.innerHTML =
+          glossHtml + lessonsHtml ||
+          `<div class="reader-state-card"><h2 class="reader-state-title">No matches for "${esc(clean)}"</h2><p class="reader-state-message">Try a broader keyword like "capital", "pricing", or "strategy".</p></div>`;
+
+        resultsArea.querySelectorAll('.os-gloss-link').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            osActiveBookSlug = btn.dataset.book;
+            osActiveLessonSlug = btn.dataset.lesson;
+            switchOsSubView('learn');
+          });
+        });
+
+        resultsArea.querySelectorAll('[data-open-lesson]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            osActiveBookSlug = btn.dataset.openBook;
+            osActiveLessonSlug = btn.dataset.openLesson;
+            switchOsSubView('learn');
+          });
+        });
+      } catch (err) {
+        resultsArea.innerHTML = `<div class="reader-state-card"><h2 class="reader-state-title">Search error</h2><p class="reader-state-message">${esc(err && err.message ? err.message : 'Unable to search right now.')}</p></div>`;
+      }
+    };
+
+    osSearchView.querySelector('#osSearchPageForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      run(input.value);
+    });
+
+    run(osSearchQuery);
+  }
+
+  /* -------------------------------------------------------------------
      LIVE REMOTE SYNC (Supabase Realtime + focus/polling fallback)
      ------------------------------------------------------------------- */
   window.addEventListener('curio:remote-insert', (e) => {
@@ -2709,7 +3340,7 @@
 
   const fullHash = window.location.hash;
   const rawHash = fullHash.replace('#', '').split('?')[0];
-  if (['0', '1', '2', 'auth', 'notes', 'reader', 'nhs', 'medlineplus'].includes(rawHash)) {
+  if (['0', '1', '2', 'auth', 'notes', 'reader', 'nhs', 'medlineplus', 'openstax'].includes(rawHash)) {
     setScreen(rawHash);
     if (rawHash === 'notes') openPopoverFromQuery(fullHash);
   } else {

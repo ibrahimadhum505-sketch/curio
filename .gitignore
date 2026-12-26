@@ -11,6 +11,8 @@ node_modules/
 **/node_modules/
 dist/
 **/dist/
+# Temporary textbook clones
+temp-books/
 *.log
 *.tsbuildinfo
 
