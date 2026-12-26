@@ -13,9 +13,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  // Optional hosted backend URL (e.g. "https://curio-api.onrender.com") when frontend
-  // is deployed separately on Netlify. Leave empty for same-origin local dev.
-  const HOSTED_BACKEND_URL = '';
+  // Hosted Render backend URL for NHS & MedlinePlus proxy endpoints.
+  const HOSTED_BACKEND_URL = 'https://curio-pozv.onrender.com';
 
   function getApiBase() {
     const envUrl =
