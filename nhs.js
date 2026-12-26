@@ -83,6 +83,12 @@
     return requestJson(`/search?q=${clean}`);
   }
 
+  function searchMedlinePlus(query, retmax = 10) {
+    const clean = encodeURIComponent(String(query || '').trim());
+    const limit = encodeURIComponent(String(retmax));
+    return requestJson(`/medlineplus/search?q=${clean}&retmax=${limit}`);
+  }
+
   /**
    * Safely converts sanitized HTML into real DOM nodes using an explicit allowlist.
    * Ensures no unsafe tags, event handlers, or javascript: URLs can ever execute.
@@ -143,6 +149,7 @@
     fetchSymptoms,
     fetchTreatments,
     searchMedical,
+    searchMedlinePlus,
     appendSafeHtml,
   };
 });

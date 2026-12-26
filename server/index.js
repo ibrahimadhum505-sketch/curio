@@ -25,6 +25,12 @@ const {
   getCacheStats,
 } = require('./nhsClient');
 
+const {
+  MedlinePlusError,
+  searchMedlinePlus,
+  getStats: getMedlinePlusStats,
+} = require('./medlinePlusClient');
+
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -40,15 +46,15 @@ app.use('/api', (req, res, next) => {
 });
 
 function handleError(res, err) {
-  if (err instanceof NhsApiError) {
+  if (err instanceof NhsApiError || err instanceof MedlinePlusError) {
     return res.status(err.status).json({
       error: err.message,
       code: err.code,
     });
   }
-  console.error('[Curio NHS Proxy]', err);
+  console.error('[Curio Medical Proxy]', err);
   return res.status(500).json({
-    error: 'Unexpected server error while contacting the NHS API.',
+    error: 'Unexpected server error while contacting the medical API.',
     code: 'INTERNAL_ERROR',
   });
 }
@@ -60,6 +66,7 @@ app.get('/api/medical/health', (_req, res) => {
     apiKeyConfigured: isApiKeyConfigured(),
     baseUrl: process.env.NHS_API_BASE_URL || 'https://api.service.nhs.uk/nhs-website-content',
     cache: getCacheStats(),
+    medlinePlus: getMedlinePlusStats(),
   });
 });
 
@@ -110,6 +117,18 @@ app.get('/api/medical/search', async (req, res) => {
   try {
     const q = String(req.query.q || '');
     const data = await searchMedical(q);
+    res.json(data);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// 6. MedlinePlus Web Service search (no API key required, XML -> JSON, 12h cache, 85 req/min limit)
+app.get('/api/medical/medlineplus/search', async (req, res) => {
+  try {
+    const q = String(req.query.q || '');
+    const retmax = req.query.retmax ? Number(req.query.retmax) : 10;
+    const data = await searchMedlinePlus(q, { retmax });
     res.json(data);
   } catch (err) {
     handleError(res, err);

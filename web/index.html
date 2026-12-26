@@ -61,7 +61,7 @@
           </div>
         </div>
 
-        <!-- Expandable mode-switcher tray (MediaWiki / NHS / Curio) -->
+        <!-- Expandable mode-switcher tray (MediaWiki / NHS / MedlinePlus / Curio) -->
         <div class="switcher-tray" id="switcherTray" aria-hidden="true">
           <div class="switcher-tray-row" id="switcherTrayRow">
             <button class="switcher-option-btn" id="switcherOptionCurio" type="button" aria-label="Switch to Curio note taking" hidden>
@@ -91,10 +91,19 @@
                 draggable="false"
               />
             </button>
+
+            <button class="switcher-option-btn" id="switcherOptionMpl" type="button" aria-label="Switch to MedlinePlus health lookup">
+              <img
+                src="/imgs/m_logo_primary.png"
+                alt="MedlinePlus"
+                class="switcher-option-icon switcher-option-icon--mpl"
+                draggable="false"
+              />
+            </button>
           </div>
         </div>
 
-        <!-- Crisp divider line shown on Auth (Screen 4), Notes (Screen 5), Reader, and NHS -->
+        <!-- Crisp divider line shown on Auth (Screen 4), Notes (Screen 5), Reader, NHS, and MedlinePlus -->
         <div class="header-divider" aria-hidden="true"></div>
       </header>
 
@@ -545,6 +554,16 @@
 
         <!-- SCREEN 7: NHS MEDICAL TERMS, CONDITIONS, SYMPTOMS & TREATMENTS -->
         <section class="view view-nhs" id="viewNhs" aria-label="NHS Medical Lookup" aria-hidden="true">
+          <!-- Source Switcher: NHS | MedlinePlus -->
+          <div class="med-source-switch" role="tablist" aria-label="Medical data source">
+            <button type="button" class="med-source-btn is-active is-nhs" data-source="nhs" role="tab" aria-selected="true">
+              NHS
+            </button>
+            <button type="button" class="med-source-btn" data-source="medlineplus" role="tab" aria-selected="false">
+              MedlinePlus
+            </button>
+          </div>
+
           <!-- Search Bar -->
           <form class="nhs-search-form" id="nhsSearchForm" role="search">
             <div class="nhs-search-pill">
@@ -591,6 +610,72 @@
 
           <!-- Scrollable List or Structured Article View -->
           <div class="nhs-body" id="nhsBody"></div>
+        </section>
+
+        <!-- SCREEN 8: MEDLINEPLUS HEALTH TOPICS READER (No API Key Required) -->
+        <section class="view view-mpl" id="viewMedlinePlus" aria-label="MedlinePlus Health Topics" aria-hidden="true">
+          <!-- Source Switcher: NHS | MedlinePlus -->
+          <div class="med-source-switch" role="tablist" aria-label="Medical data source">
+            <button type="button" class="med-source-btn" data-source="nhs" role="tab" aria-selected="false">
+              NHS
+            </button>
+            <button type="button" class="med-source-btn is-active is-mpl" data-source="medlineplus" role="tab" aria-selected="true">
+              MedlinePlus
+            </button>
+          </div>
+
+          <!-- Search Bar -->
+          <form class="mpl-search-form" id="mplSearchForm" role="search">
+            <div class="mpl-search-pill">
+              <svg class="reader-search-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+                <line x1="13.4" y1="13.4" x2="17" y2="17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>
+              <input
+                type="search"
+                id="mplSearchInput"
+                class="mpl-search-input"
+                placeholder="Search MedlinePlus health topics..."
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Search MedlinePlus health topics"
+              />
+              <button
+                type="button"
+                id="mplClearBtn"
+                class="reader-clear-btn"
+                aria-label="Clear MedlinePlus search"
+                hidden
+              >
+                Ã—
+              </button>
+              <button type="submit" id="mplSearchBtn" class="mpl-go-btn">
+                Search
+              </button>
+            </div>
+          </form>
+
+          <!-- Scrollable MedlinePlus Results / Full Article Reader -->
+          <div class="mpl-body" id="mplBody">
+            <div class="mpl-welcome" id="mplWelcome">
+              <img
+                src="/imgs/m_logo_primary.png"
+                alt="MedlinePlus"
+                class="mpl-welcome-logo"
+                draggable="false"
+              />
+              <h1 class="reader-welcome-title">Trusted health information.</h1>
+              <p class="reader-welcome-subtitle">
+                Search diseases, symptoms, and wellness topics from the U.S. National Library of Medicine â€” no API key required.
+              </p>
+              <div class="reader-quick-topics" id="mplQuickTopics">
+                <button type="button" class="mpl-topic-chip" data-topic="Asthma">Asthma</button>
+                <button type="button" class="mpl-topic-chip" data-topic="Diabetes">Diabetes</button>
+                <button type="button" class="mpl-topic-chip" data-topic="Migraine">Migraine</button>
+                <button type="button" class="mpl-topic-chip" data-topic="Fever">Fever</button>
+              </div>
+            </div>
+          </div>
         </section>
 
       </div>

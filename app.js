@@ -66,6 +66,7 @@
   const switcherOptionCurio = document.getElementById('switcherOptionCurio');
   const switcherOptionWiki = document.getElementById('switcherOptionWiki');
   const switcherOptionNhs = document.getElementById('switcherOptionNhs');
+  const switcherOptionMpl = document.getElementById('switcherOptionMpl');
   const skipBtn = document.getElementById('skipBtn');
   const lookoutBtn = document.getElementById('lookoutBtn');
 
@@ -76,6 +77,15 @@
   const nhsTabBtns = Array.from(document.querySelectorAll('.nhs-tab'));
   const nhsAlphaBar = document.getElementById('nhsAlphaBar');
   const nhsBody = document.getElementById('nhsBody');
+
+  // MedlinePlus Health Topics Reader
+  const mplSearchForm = document.getElementById('mplSearchForm');
+  const mplSearchInput = document.getElementById('mplSearchInput');
+  const mplClearBtn = document.getElementById('mplClearBtn');
+  const mplBody = document.getElementById('mplBody');
+  const mplWelcome = document.getElementById('mplWelcome');
+  const mplQuickTopics = document.getElementById('mplQuickTopics');
+  const medSourceBtns = Array.from(document.querySelectorAll('.med-source-btn'));
 
   // Reader (MediaWiki / Wikipedia)
   const readerSearchForm = document.getElementById('readerSearchForm');
@@ -159,7 +169,7 @@
   const toastEl = document.getElementById('toast');
 
   // App state
-  let currentScreen = '0'; // '0' | '1' | '2' | 'auth' | 'notes' | 'reader' | 'nhs'
+  let currentScreen = '0'; // '0' | '1' | '2' | 'auth' | 'notes' | 'reader' | 'nhs' | 'medlineplus'
   let currentSlide = 0;
   let readerLastQuery = '';
   let readerCurrentSummary = null;
@@ -172,6 +182,9 @@
   let nhsSearchTimer = null;
   let nhsRequestToken = 0;
   let nhsHasLoadedOnce = false;
+  let mplLastQuery = '';
+  let mplLastResults = [];
+  let mplRequestToken = 0;
   let notes = loadNotes();
   let activeNoteId = localStorage.getItem(STORAGE_KEYS.activeId) || null;
   let savedRange = null;
@@ -444,29 +457,41 @@
       brandIcon.src = 'imgs/MediaWiki-2020-logo.svg.webp';
       brandIcon.alt = 'MediaWiki logo';
       brandName.textContent = 'MediaWiki';
-      brandHomeBtn.setAttribute('aria-label', 'Switch between MediaWiki, Curio, and NHS');
+      brandHomeBtn.setAttribute('aria-label', 'Switch between MediaWiki, Curio, NHS, and MedlinePlus');
       switcherOptionCurio.hidden = false;
       switcherOptionWiki.hidden = true;
       switcherOptionNhs.hidden = false;
+      switcherOptionMpl.hidden = false;
     } else if (currentScreen === 'nhs') {
       brandIcon.src = 'imgs/National_Health_Service_(England)_logo.svg.webp';
       brandIcon.alt = 'NHS logo';
       brandName.textContent = 'Health';
-      brandHomeBtn.setAttribute('aria-label', 'Switch between NHS, Curio, and MediaWiki');
+      brandHomeBtn.setAttribute('aria-label', 'Switch between NHS, Curio, MediaWiki, and MedlinePlus');
       switcherOptionCurio.hidden = false;
       switcherOptionWiki.hidden = false;
       switcherOptionNhs.hidden = true;
+      switcherOptionMpl.hidden = false;
+    } else if (currentScreen === 'medlineplus') {
+      brandIcon.src = 'imgs/m_logo_primary.png';
+      brandIcon.alt = 'MedlinePlus logo';
+      brandName.textContent = 'MedlinePlus';
+      brandHomeBtn.setAttribute('aria-label', 'Switch between MedlinePlus, Curio, MediaWiki, and NHS');
+      switcherOptionCurio.hidden = false;
+      switcherOptionWiki.hidden = false;
+      switcherOptionNhs.hidden = false;
+      switcherOptionMpl.hidden = true;
     } else {
       brandIcon.src = 'imgs/Notebook app.png';
       brandIcon.alt = 'Curio app icon';
       brandName.textContent = 'Curio';
       brandHomeBtn.setAttribute(
         'aria-label',
-        currentScreen === 'notes' ? 'Switch between Curio, MediaWiki, and NHS' : 'Curio Home'
+        currentScreen === 'notes' ? 'Switch between Curio, MediaWiki, NHS, and MedlinePlus' : 'Curio Home'
       );
       switcherOptionCurio.hidden = true;
       switcherOptionWiki.hidden = false;
       switcherOptionNhs.hidden = false;
+      switcherOptionMpl.hidden = false;
     }
   }
 
@@ -487,12 +512,14 @@
     const viewNotes = document.getElementById('viewNotes');
     const viewReader = document.getElementById('viewReader');
     const viewNhs = document.getElementById('viewNhs');
+    const viewMedlinePlus = document.getElementById('viewMedlinePlus');
 
     viewOnboarding.setAttribute('aria-hidden', String(!['0', '1', '2'].includes(currentScreen)));
     viewAuth.setAttribute('aria-hidden', String(currentScreen !== 'auth'));
     viewNotes.setAttribute('aria-hidden', String(currentScreen !== 'notes'));
     viewReader.setAttribute('aria-hidden', String(currentScreen !== 'reader'));
     viewNhs.setAttribute('aria-hidden', String(currentScreen !== 'nhs'));
+    viewMedlinePlus.setAttribute('aria-hidden', String(currentScreen !== 'medlineplus'));
 
     if (currentScreen === '0' || currentScreen === '1' || currentScreen === '2') {
       setSlide(Number(currentScreen));
@@ -509,6 +536,8 @@
         nhsHasLoadedOnce = true;
         loadNhsTab('conditions', nhsActiveLetter);
       }
+    } else if (currentScreen === 'medlineplus') {
+      renderDrawerUser();
     }
 
     if (window.location.hash !== `#${currentScreen}`) {
@@ -559,7 +588,12 @@
   });
 
   brandHomeBtn.addEventListener('click', () => {
-    if (currentScreen === 'notes' || currentScreen === 'reader' || currentScreen === 'nhs') {
+    if (
+      currentScreen === 'notes' ||
+      currentScreen === 'reader' ||
+      currentScreen === 'nhs' ||
+      currentScreen === 'medlineplus'
+    ) {
       toggleSwitcher();
     } else if (currentScreen === 'auth') {
       setScreen('0');
@@ -603,6 +637,23 @@
       nhsSearchInput.value = selectedFromEditor;
       nhsClearBtn.hidden = false;
       runNhsSearch(selectedFromEditor);
+    }
+  });
+
+  switcherOptionMpl.addEventListener('click', () => {
+    let selectedFromEditor = '';
+    if (currentScreen === 'notes') {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && noteEditor.contains(sel.anchorNode)) {
+        selectedFromEditor = sel.toString().trim();
+      }
+      saveCurrentNote(false);
+    }
+    setScreen('medlineplus');
+    if (selectedFromEditor && selectedFromEditor.length <= 80) {
+      mplSearchInput.value = selectedFromEditor;
+      mplClearBtn.hidden = false;
+      runMedlinePlusSearch(selectedFromEditor);
     }
   });
 
@@ -2282,6 +2333,305 @@
   });
 
   /* -------------------------------------------------------------------
+     SCREEN 8: MEDLINEPLUS HEALTH TOPICS READER (No API Key Needed)
+     ------------------------------------------------------------------- */
+  medSourceBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const source = btn.dataset.source;
+      if (source === 'nhs' && currentScreen !== 'nhs') {
+        const carryQuery = mplSearchInput.value.trim();
+        setScreen('nhs');
+        if (carryQuery) {
+          nhsSearchInput.value = carryQuery;
+          nhsClearBtn.hidden = false;
+          runNhsSearch(carryQuery);
+        }
+      } else if (source === 'medlineplus' && currentScreen !== 'medlineplus') {
+        const carryQuery = nhsSearchInput.value.trim();
+        setScreen('medlineplus');
+        if (carryQuery) {
+          mplSearchInput.value = carryQuery;
+          mplClearBtn.hidden = false;
+          runMedlinePlusSearch(carryQuery);
+        }
+      }
+    });
+  });
+
+  function renderMplSkeleton() {
+    mplBody.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'reader-skeleton';
+    card.setAttribute('aria-busy', 'true');
+    ['wiki-skel-line--title', 'wiki-skel-line--sub', '', '', 'wiki-skel-line--short'].forEach((cls) => {
+      const line = document.createElement('div');
+      line.className = cls ? `wiki-skel-line ${cls}` : 'wiki-skel-line';
+      card.appendChild(line);
+    });
+    mplBody.appendChild(card);
+  }
+
+  function renderMplStateCard(title, message, actionLabel, onAction) {
+    mplBody.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'reader-state-card';
+
+    const h = document.createElement('h2');
+    h.className = 'reader-state-title';
+    h.textContent = title;
+    card.appendChild(h);
+
+    const p = document.createElement('p');
+    p.className = 'reader-state-message';
+    p.textContent = message;
+    card.appendChild(p);
+
+    if (actionLabel && typeof onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mpl-pill-btn mpl-pill-btn--primary';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', onAction);
+      card.appendChild(btn);
+    }
+
+    mplBody.appendChild(card);
+  }
+
+  function saveMplArticleToNotes(item) {
+    if (!item || !item.title) return;
+    const summaryText = item.summaryText
+      ? `${item.title} — ${item.summaryText}`
+      : item.title;
+    const now = Date.now();
+    const newNote = {
+      id: createId(),
+      content: summaryText,
+      html:
+        `<div><b>${escapeHtml(item.title)}</b></div>` +
+        (item.altTitles && item.altTitles.length > 0
+          ? `<div>Also called: ${escapeHtml(item.altTitles.join(', '))}</div>`
+          : '') +
+        (item.summaryText ? `<div><br></div><div>${escapeHtml(item.summaryText)}</div>` : '') +
+        `<div><br></div><div>Information from MedlinePlus, U.S. National Library of Medicine</div>`,
+      createdAt: now,
+      updatedAt: now,
+      sourceTitle: item.title,
+      sourceUrl: item.url || null,
+      synced: false,
+    };
+
+    notes.unshift(newNote);
+    sortNotesNewestFirst();
+    persistNotes();
+    upsertRemoteNote(newNote);
+    showToast('Saved to Look out', 1800);
+  }
+
+  function renderMplArticle(item) {
+    const nhs = getNhsService();
+    mplBody.innerHTML = '';
+    mplBody.scrollTop = 0;
+
+    const wrap = document.createElement('article');
+    wrap.className = 'mpl-article';
+
+    const actions = document.createElement('div');
+    actions.className = 'nhs-article-actions';
+
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'mpl-pill-btn';
+    backBtn.textContent = '← Back';
+    backBtn.addEventListener('click', () => {
+      if (mplLastResults.length > 0) {
+        renderMplResultsList(mplLastResults, mplLastQuery);
+      } else {
+        mplBody.innerHTML = '';
+        mplBody.appendChild(mplWelcome);
+      }
+    });
+    actions.appendChild(backBtn);
+
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'mpl-pill-btn mpl-pill-btn--primary';
+    saveBtn.textContent = 'Save note';
+    saveBtn.addEventListener('click', () => saveMplArticleToNotes(item));
+    actions.appendChild(saveBtn);
+
+    wrap.appendChild(actions);
+
+    if (item.groupName) {
+      const groupPill = document.createElement('span');
+      groupPill.className = 'mpl-group-pill';
+      groupPill.textContent = item.groupName;
+      wrap.appendChild(groupPill);
+    }
+
+    const titleEl = document.createElement('h1');
+    titleEl.className = 'mpl-article-title';
+    titleEl.textContent = item.title;
+    wrap.appendChild(titleEl);
+
+    if (Array.isArray(item.altTitles) && item.altTitles.length > 0) {
+      const altBox = document.createElement('div');
+      altBox.className = 'mpl-alt-titles';
+      const strong = document.createElement('strong');
+      strong.textContent = 'Also called: ';
+      altBox.appendChild(strong);
+      altBox.appendChild(document.createTextNode(item.altTitles.join(', ')));
+      wrap.appendChild(altBox);
+    }
+
+    if (item.summary && nhs) {
+      const bodyEl = document.createElement('div');
+      bodyEl.className = 'mpl-summary-body';
+      nhs.appendSafeHtml(bodyEl, item.summary);
+      wrap.appendChild(bodyEl);
+    } else if (item.summaryText) {
+      const p = document.createElement('p');
+      p.className = 'mpl-summary-body';
+      p.textContent = item.summaryText;
+      wrap.appendChild(p);
+    }
+
+    // Required MedlinePlus attribution notice
+    const attrib = document.createElement('p');
+    attrib.className = 'mpl-attribution';
+    if (item.url) {
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Information from MedlinePlus, U.S. National Library of Medicine';
+      attrib.appendChild(link);
+    } else {
+      attrib.textContent = 'Information from MedlinePlus, U.S. National Library of Medicine';
+    }
+    wrap.appendChild(attrib);
+
+    mplBody.appendChild(wrap);
+  }
+
+  function renderMplResultsList(results, query) {
+    mplLastResults = Array.isArray(results) ? results : [];
+    mplBody.innerHTML = '';
+    mplBody.scrollTop = 0;
+
+    if (mplLastResults.length === 0) {
+      renderMplStateCard(
+        'No topics found',
+        `No MedlinePlus health topics matched "${query}". Try a simpler word or spelling.`
+      );
+      return;
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'nhs-list-meta';
+    meta.textContent = `${mplLastResults.length} ${mplLastResults.length === 1 ? 'topic' : 'topics'} for "${query}"`;
+    mplBody.appendChild(meta);
+
+    mplLastResults.forEach((item) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'mpl-result-card';
+
+      const title = document.createElement('span');
+      title.className = 'mpl-result-title';
+      title.textContent = item.title;
+      card.appendChild(title);
+
+      if (item.groupName) {
+        const pill = document.createElement('span');
+        pill.className = 'mpl-group-pill';
+        pill.textContent = item.groupName;
+        card.appendChild(pill);
+      }
+
+      if (Array.isArray(item.altTitles) && item.altTitles.length > 0) {
+        const alt = document.createElement('span');
+        alt.className = 'mpl-alt-preview';
+        alt.textContent = `Also called: ${item.altTitles.slice(0, 3).join(', ')}`;
+        card.appendChild(alt);
+      }
+
+      if (item.summaryText) {
+        const desc = document.createElement('span');
+        desc.className = 'mpl-result-desc';
+        desc.textContent = item.summaryText;
+        card.appendChild(desc);
+      }
+
+      card.addEventListener('click', () => renderMplArticle(item));
+      mplBody.appendChild(card);
+    });
+  }
+
+  async function runMedlinePlusSearch(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    if (!q) {
+      mplLastQuery = '';
+      mplLastResults = [];
+      mplBody.innerHTML = '';
+      mplBody.appendChild(mplWelcome);
+      return;
+    }
+
+    const service = getNhsService();
+    if (!service || typeof service.searchMedlinePlus !== 'function') {
+      renderMplStateCard('Unavailable', 'MedlinePlus helper failed to load.');
+      return;
+    }
+
+    mplLastQuery = q;
+    const myToken = ++mplRequestToken;
+    renderMplSkeleton();
+
+    try {
+      const data = await service.searchMedlinePlus(q, 10);
+      if (myToken !== mplRequestToken) return;
+      renderMplResultsList(data.results, q);
+    } catch (err) {
+      if (myToken !== mplRequestToken) return;
+      renderMplStateCard(
+        'Could not load MedlinePlus',
+        (err && err.message) || 'Please check your connection and try again.',
+        'Retry',
+        () => runMedlinePlusSearch(mplLastQuery)
+      );
+    }
+  }
+
+  mplSearchInput.addEventListener('input', () => {
+    mplClearBtn.hidden = mplSearchInput.value.length === 0;
+  });
+
+  mplClearBtn.addEventListener('click', () => {
+    mplSearchInput.value = '';
+    mplClearBtn.hidden = true;
+    mplLastQuery = '';
+    mplLastResults = [];
+    mplBody.innerHTML = '';
+    mplBody.appendChild(mplWelcome);
+    mplSearchInput.focus();
+  });
+
+  mplSearchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    runMedlinePlusSearch(mplSearchInput.value);
+  });
+
+  mplQuickTopics.querySelectorAll('.mpl-topic-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const topic = chip.dataset.topic;
+      mplSearchInput.value = topic;
+      mplClearBtn.hidden = false;
+      runMedlinePlusSearch(topic);
+    });
+  });
+
+  /* -------------------------------------------------------------------
      LIVE REMOTE SYNC (Supabase Realtime + focus/polling fallback)
      ------------------------------------------------------------------- */
   window.addEventListener('curio:remote-insert', (e) => {
@@ -2359,7 +2709,7 @@
 
   const fullHash = window.location.hash;
   const rawHash = fullHash.replace('#', '').split('?')[0];
-  if (['0', '1', '2', 'auth', 'notes', 'reader', 'nhs'].includes(rawHash)) {
+  if (['0', '1', '2', 'auth', 'notes', 'reader', 'nhs', 'medlineplus'].includes(rawHash)) {
     setScreen(rawHash);
     if (rawHash === 'notes') openPopoverFromQuery(fullHash);
   } else {
