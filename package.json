@@ -1,0 +1,17 @@
+{
+  "name": "curio-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Curio local backend server and secure NHS Website Content API v2 proxy",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test:wiki": "node --test tests/wikipedia.test.js",
+    "test:nhs": "node --test tests/nhs.test.js"
+  },
+  "dependencies": {
+    "dotenv": "16.4.7",
+    "express": "4.21.2"
+  }
+}

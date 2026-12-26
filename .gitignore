@@ -1,0 +1,29 @@
+# Secrets & environment variables (NEVER commit API keys!)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Dependencies & build output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+*.log
+*.tsbuildinfo
+
+# Expo / generated native folders
+mobile/android/
+mobile/ios/
+mobile/.expo/
+mobile/web-build/
+
+# Deployment caches
+.netlify/
+.vercel/
+
+# OS files
+.DS_Store
+Thumbs.db

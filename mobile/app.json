@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Curio",
+    "slug": "curio",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#fafaf7"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.curio.notes"
+    },
+    "android": {
+      "package": "com.curio.notes",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#fafaf7"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "./plugins/withCurioProcessText"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "2a5f599e-6796-43b1-b166-acf1b736237d"
+      }
+    }
+  }
+}

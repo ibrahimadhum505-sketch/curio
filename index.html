@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Curio</title>
+  <link rel="icon" type="image/png" href="imgs/Notebook app.png" />
+
+  <!-- Exact fonts matched against the Curio mobile design screenshots -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Belleza&family=Dancing+Script:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=Pathway+Gothic+One&family=Rouge+Script&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient shell for desktop; on mobile this IS the full viewport -->
+  <div class="device-stage">
+    <main class="phone-shell" id="phoneShell" data-screen="0" aria-label="Curio Note App">
+
+      <!-- =========================================================
+           PERSISTENT HEADER (icon & "Curio" stay rock-steady;
+           chevron switcher appears on Notes & Reader screens)
+           ========================================================= -->
+      <header class="app-header" id="appHeader">
+        <div class="header-main-row">
+          <button class="brand-lockup" id="brandHomeBtn" type="button" aria-label="Curio Home" aria-expanded="false">
+            <img
+              src="imgs/Notebook app.png"
+              alt="Curio app icon"
+              class="brand-icon"
+              id="brandIcon"
+              width="34"
+              height="34"
+              draggable="false"
+            />
+            <span class="brand-name" id="brandName">Curio</span>
+            <svg class="brand-chevron" id="brandChevron" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M4.2 6.6L9 11.4l4.8-4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <!-- Right-side header controls cross-fade smoothly per screen -->
+          <div class="header-right">
+            <button class="skip-btn" id="skipBtn" type="button">Skip</button>
+
+            <button class="lookout-trigger" id="lookoutBtn" type="button" aria-label="Look out past notes" aria-expanded="false">
+              <img
+                src="imgs/Notebook app4.png"
+                alt=""
+                class="lookout-icon"
+                width="21"
+                height="21"
+                draggable="false"
+              />
+              <span class="lookout-pill">Look out</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expandable mode-switcher tray (MediaWiki / NHS / Curio) -->
+        <div class="switcher-tray" id="switcherTray" aria-hidden="true">
+          <div class="switcher-tray-row" id="switcherTrayRow">
+            <button class="switcher-option-btn" id="switcherOptionCurio" type="button" aria-label="Switch to Curio note taking" hidden>
+              <img
+                src="imgs/Notebook app.png"
+                alt="Curio"
+                class="switcher-option-icon switcher-option-icon--curio"
+                draggable="false"
+              />
+              <span class="switcher-option-label">Curio</span>
+            </button>
+
+            <button class="switcher-option-btn" id="switcherOptionWiki" type="button" aria-label="Switch to MediaWiki reading environment">
+              <img
+                src="imgs/MediaWiki-2020-logo.svg.webp"
+                alt="MediaWiki"
+                class="switcher-option-icon switcher-option-icon--wiki"
+                draggable="false"
+              />
+            </button>
+
+            <button class="switcher-option-btn" id="switcherOptionNhs" type="button" aria-label="Switch to NHS medical lookup">
+              <img
+                src="imgs/National_Health_Service_(England)_logo.svg.webp"
+                alt="NHS"
+                class="switcher-option-icon switcher-option-icon--nhs"
+                draggable="false"
+              />
+            </button>
+          </div>
+        </div>
+
+        <!-- Crisp divider line shown on Auth (Screen 4), Notes (Screen 5), Reader, and NHS -->
+        <div class="header-divider" aria-hidden="true"></div>
+      </header>
+
+      <!-- =========================================================
+           SCREENS VIEWPORT
+           ========================================================= -->
+      <div class="screen-viewport" id="screenViewport">
+
+        <!-- SCREENS 1–3: ONBOARDING CAROUSEL -->
+        <section class="view view-onboarding" id="viewOnboarding" aria-label="Onboarding">
+          <div class="slides-window" id="slidesWindow">
+            <div class="slides-track" id="slidesTrack">
+
+              <!-- Slide 1 -->
+              <article class="slide is-active" data-slide="0" aria-hidden="false">
+                <div class="slide-illustration-wrap">
+                  <img
+                    src="imgs/Notebook app1.png"
+                    alt="Checklist clipboard illustration"
+                    class="slide-illustration illu-clipboard"
+                    draggable="false"
+                  />
+                </div>
+                <div class="slide-copy">
+                  <h1 class="slide-title">
+                    <span class="title-main">Your ideas, kept in</span>
+                    <span class="title-script script-order">ORDER.</span>
+                  </h1>
+                  <p class="slide-body">
+                    Capture notes, sketch quick ideas and<br />
+                    find anything in seconds, even on the<br />
+                    busiest days.
+                  </p>
+                </div>
+              </article>
+
+              <!-- Slide 2 -->
+              <article class="slide" data-slide="1" aria-hidden="true">
+                <div class="slide-illustration-wrap">
+                  <img
+                    src="imgs/Notebook app2.png"
+                    alt="Open blue notebook with pencil illustration"
+                    class="slide-illustration illu-notebook"
+                    draggable="false"
+                  />
+                </div>
+                <div class="slide-copy">
+                  <h1 class="slide-title">
+                    <span class="title-main">Store your learnings,</span>
+                    <span class="title-script script-flow">in Flow</span>
+                  </h1>
+                  <p class="slide-body">
+                    Never messed out with your knowledge.<br />
+                    Place them as you will figure out easily<br />
+                    what you have been through.
+                  </p>
+                </div>
+              </article>
+
+              <!-- Slide 3 -->
+              <article class="slide" data-slide="2" aria-hidden="true">
+                <div class="slide-illustration-wrap">
+                  <img
+                    src="imgs/Notebook app3.png"
+                    alt="Circular swap recap arrows illustration"
+                    class="slide-illustration illu-recap"
+                    draggable="false"
+                  />
+                </div>
+                <div class="slide-copy">
+                  <h1 class="slide-title">
+                    <span class="title-main">Recap things,</span>
+                    <span class="title-script script-quickly">Quickly</span>
+                  </h1>
+                  <p class="slide-body">
+                    Read previous infos’ more reliably and<br />
+                    efficiently. Take your fear out of missing<br />
+                    out things, that you’ve decided for<br />
+                    yourself.
+                  </p>
+                </div>
+              </article>
+
+            </div>
+          </div>
+
+          <!-- Shared bottom onboarding footer (dots + CTA + link stay rock-steady) -->
+          <div class="onboarding-footer">
+            <div class="dots-bar" role="tablist" aria-label="Onboarding progress">
+              <button class="dot is-active" data-dot="0" type="button" role="tab" aria-selected="true" aria-label="Slide 1"></button>
+              <button class="dot" data-dot="1" type="button" role="tab" aria-selected="false" aria-label="Slide 2"></button>
+              <button class="dot" data-dot="2" type="button" role="tab" aria-selected="false" aria-label="Slide 3"></button>
+            </div>
+
+            <button class="btn-primary" id="getStartedBtn" type="button">
+              <span>Get started</span>
+            </button>
+
+            <button class="link-secondary" id="alreadyAccountBtn" type="button">
+              I already have an account
+            </button>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: PRESENCE / AUTH (UI ONLY) -->
+        <section class="view view-auth" id="viewAuth" aria-label="Create or verify your presence" aria-hidden="true">
+          <div class="auth-content">
+            <div class="auth-headings">
+              <p class="auth-heading-primary">Start by Creating your Presence</p>
+              <p class="auth-heading-secondary">Or, Verify your Presence</p>
+            </div>
+
+            <button class="google-pill-btn" id="googleLoginBtn" type="button">
+              <img
+                src="imgs/iconfinder-new-google-favicon-682665.png"
+                alt="Google"
+                class="google-favicon"
+                width="28"
+                height="28"
+                draggable="false"
+              />
+              <span class="google-btn-label">login new account</span>
+            </button>
+
+            <form class="email-form" id="emailVerifyForm" novalidate>
+              <div class="email-pill" id="emailPill">
+                <label class="email-badge" for="emailInput">E-MAIL:</label>
+                <div class="email-input-wrap">
+                  <span class="fake-caret" id="emailCaret" aria-hidden="true"></span>
+                  <span class="email-placeholder" id="emailPlaceholder" aria-hidden="true">verify</span>
+                  <input
+                    type="email"
+                    id="emailInput"
+                    class="email-input"
+                    autocomplete="email"
+                    inputmode="email"
+                    aria-label="Verify your email address"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+
+              <div class="auth-feedback" id="authFeedback" aria-live="polite"></div>
+
+              <div class="done-row">
+                <button class="done-pill-btn" id="doneBtn" type="submit">Done</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- SCREEN 5: NOTE EDITOR -->
+        <section class="view view-notes" id="viewNotes" aria-label="Curio Notes" aria-hidden="true">
+          <div class="notes-topbar">
+            <button class="add-note-btn" id="addNoteBtn" type="button">
+              Add a new note
+            </button>
+          </div>
+
+          <!-- Rich-Text Formatting Toolbar Pill -->
+          <div class="format-bar-wrap" id="formatBarWrap">
+            <div class="format-toolbar" id="formatToolbar" role="toolbar" aria-label="Text formatting">
+
+              <!-- 1. Color wheel + active color indicator bar -->
+              <button class="fmt-btn fmt-color-btn" id="colorToolBtn" type="button" aria-label="Text color" aria-haspopup="true" aria-expanded="false">
+                <svg class="color-wheel-svg" viewBox="0 0 28 28" aria-hidden="true">
+                  <defs>
+                    <mask id="wheelHole">
+                      <rect width="28" height="28" fill="white" />
+                      <circle cx="14" cy="14" r="5.6" fill="black" />
+                    </mask>
+                  </defs>
+                  <g mask="url(#wheelHole)">
+                    <path d="M14,14 L14,1 A13,13 0 0,1 23.19,4.81 Z" fill="#ef4444"/>
+                    <path d="M14,14 L23.19,4.81 A13,13 0 0,1 27,14 Z" fill="#f97316"/>
+                    <path d="M14,14 L27,14 A13,13 0 0,1 23.19,23.19 Z" fill="#facc15"/>
+                    <path d="M14,14 L23.19,23.19 A13,13 0 0,1 14,27 Z" fill="#22c55e"/>
+                    <path d="M14,14 L14,27 A13,13 0 0,1 4.81,23.19 Z" fill="#06b6d4"/>
+                    <path d="M14,14 L4.81,23.19 A13,13 0 0,1 1,14 Z" fill="#3b82f6"/>
+                    <path d="M14,14 L1,14 A13,13 0 0,1 4.81,4.81 Z" fill="#8b5cf6"/>
+                    <path d="M14,14 L4.81,4.81 A13,13 0 0,1 14,1 Z" fill="#ec4899"/>
+                  </g>
+                </svg>
+                <span class="color-indicator-bar" id="colorIndicatorBar"></span>
+              </button>
+
+              <!-- 2. Bold -->
+              <button class="fmt-btn fmt-bold-btn" id="boldToolBtn" type="button" aria-label="Bold" aria-pressed="false">
+                <span class="fmt-b-glyph">B</span>
+              </button>
+
+              <!-- 3. Underline -->
+              <button class="fmt-btn fmt-underline-btn" id="underlineToolBtn" type="button" aria-label="Underline" aria-pressed="false">
+                <svg class="fmt-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6.5 4.5v6.8a5.5 5.5 0 0 0 11 0V4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <line x1="5" y1="20" x2="19" y2="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </button>
+
+              <!-- 4. Alignment (4 types popover) -->
+              <button class="fmt-btn fmt-align-btn" id="alignToolBtn" type="button" aria-label="Text alignment" aria-haspopup="true" aria-expanded="false">
+                <svg class="fmt-svg align-icon-svg" id="alignActiveIcon" viewBox="0 0 24 24" aria-hidden="true">
+                  <line x1="3.5" y1="6" x2="20.5" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="3.5" y1="10.2" x2="15.5" y2="10.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="3.5" y1="14.4" x2="20.5" y2="14.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="3.5" y1="18.6" x2="13.5" y2="18.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+
+              <!-- 5. Lists (12 exact listing assets popover) -->
+              <button class="fmt-btn fmt-list-btn" id="listToolBtn" type="button" aria-label="List style" aria-haspopup="true" aria-expanded="false">
+                <svg class="fmt-svg list-icon-svg" viewBox="0 0 28 24" aria-hidden="true">
+                  <circle cx="4" cy="6.5" r="2" fill="currentColor"/>
+                  <line x1="9" y1="6.5" x2="25" y2="6.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                  <circle cx="4" cy="12" r="2" fill="currentColor"/>
+                  <line x1="9" y1="12" x2="25" y2="12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                  <circle cx="4" cy="17.5" r="2" fill="currentColor"/>
+                  <line x1="9" y1="17.5" x2="25" y2="17.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                </svg>
+                <svg class="fmt-chevron" viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M2.5 4.2L6 7.8l3.5-3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <!-- 6. FONT pill button -->
+              <button class="fmt-font-pill" id="fontToolBtn" type="button" aria-label="Font style" aria-haspopup="true" aria-expanded="false">
+                FONT
+              </button>
+
+              <!-- 7. SIZE pill button (slide toolbar right to reveal) -->
+              <button class="fmt-size-pill" id="sizeToolBtn" type="button" aria-label="Text size" aria-haspopup="true" aria-expanded="false">
+                <span class="size-pill-label">SIZE</span>
+                <span class="size-pill-value" id="sizePillValue">16</span>
+              </button>
+            </div>
+
+            <!-- POPOVER: Color Picker -->
+            <div class="fmt-popover popover-color" id="colorPopover" role="dialog" aria-label="Choose text color" hidden>
+              <div class="popover-top-row">
+                <span class="popover-heading">Text color</span>
+                <button class="popover-mini-btn" id="resetColorBtn" type="button">Reset</button>
+              </div>
+              <div class="color-grid" id="colorGrid"></div>
+              <div class="color-custom-row">
+                <label class="custom-color-trigger" for="customColorInput">
+                  <span class="custom-color-preview" id="customColorPreview"></span>
+                  <span>More colors</span>
+                  <input type="color" id="customColorInput" class="native-color-input" value="#1b2233" aria-label="Custom color picker" />
+                </label>
+                <input type="text" id="hexColorInput" class="hex-color-input" value="#1b2233" maxlength="7" aria-label="Hex color code" spellcheck="false" />
+              </div>
+            </div>
+
+            <!-- POPOVER: Alignment (4 types) -->
+            <div class="fmt-popover popover-align" id="alignPopover" role="dialog" aria-label="Choose alignment" hidden>
+              <div class="align-grid" id="alignGrid">
+                <button class="align-tile is-active" data-align="left" type="button" aria-label="Align left">
+                  <svg viewBox="0 0 24 24"><line x1="3.5" y1="6" x2="20.5" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3.5" y1="10.2" x2="15" y2="10.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3.5" y1="14.4" x2="20.5" y2="14.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3.5" y1="18.6" x2="13" y2="18.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <span>Left</span>
+                </button>
+                <button class="align-tile" data-align="center" type="button" aria-label="Align center">
+                  <svg viewBox="0 0 24 24"><line x1="3.5" y1="6" x2="20.5" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="6.5" y1="10.2" x2="17.5" y2="10.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3.5" y1="14.4" x2="20.5" y2="14.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="7.5" y1="18.6" x2="16.5" y2="18.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <span>Center</span>
+                </button>
+                <button class="align-tile" data-align="right" type="button" aria-label="Align right">
+                  <svg viewBox="0 0 24 24"><line x1="3.5" y1="6" x2="20.5" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="10.2" x2="20.5" y2="10.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3.5" y1="14.4" x2="20.5" y2="14.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="11" y1="18.6" x2="20.5" y2="18.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <span>Right</span>
+                </button>
+                <button class="align-tile" data-align="justify" type="button" aria-label="Justify">
+                  <svg viewBox="0 0 24 24"><line x1="3.5" y1="6" x2="20.5" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3.5" y1="10.2" x2="20.5" y2="10.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3.5" y1="14.4" x2="20.5" y2="14.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3.5" y1="18.6" x2="20.5" y2="18.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <span>Justify</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- POPOVER: List Styles (12 exact tiles matching screenshot 2) -->
+            <div class="fmt-popover popover-list" id="listPopover" role="dialog" aria-label="Choose list style" hidden>
+              <div class="list-grid" id="listGrid">
+                <button class="list-tile is-active" data-list="none" type="button" aria-label="No list">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.9"/><line x1="6.4" y1="17.6" x2="17.6" y2="6.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                </button>
+                <button class="list-tile" data-list="bullet" type="button" aria-label="Bullet list">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/></svg>
+                </button>
+                <button class="list-tile" data-list="number" type="button" aria-label="Numbered list">
+                  <span class="list-tile-text">1.</span>
+                </button>
+                <button class="list-tile" data-list="asterisk" type="button" aria-label="Asterisk list">
+                  <svg viewBox="0 0 24 24"><path d="M12 5.5v13M6.4 8.75l11.2 6.5M17.6 8.75l-11.2 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <button class="list-tile" data-list="plus" type="button" aria-label="Plus list">
+                  <svg viewBox="0 0 24 24"><path d="M12 6.2v11.6M6.2 12h11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <button class="list-tile" data-list="dash" type="button" aria-label="Dash list">
+                  <svg viewBox="0 0 24 24"><line x1="6.5" y1="12" x2="17.5" y2="12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+                </button>
+
+                <button class="list-tile" data-list="equals" type="button" aria-label="Equals list">
+                  <svg viewBox="0 0 24 24"><line x1="6.8" y1="9.4" x2="17.2" y2="9.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="6.8" y1="14.6" x2="17.2" y2="14.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <button class="list-tile" data-list="arrow" type="button" aria-label="Arrow list">
+                  <svg viewBox="0 0 24 24"><path d="M8.5 6.8L15.8 12l-7.3 5.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="list-tile" data-list="heart" type="button" aria-label="Heart list">
+                  <svg viewBox="0 0 24 24"><path d="M12 20.1l-1.15-1.04C6.1 14.76 3.5 12.4 3.5 9.35 3.5 6.88 5.42 5 7.85 5c1.38 0 2.71.65 3.57 1.67a.75.75 0 0 0 1.16 0C13.44 5.65 14.77 5 16.15 5 18.58 5 20.5 6.88 20.5 9.35c0 3.05-2.6 5.41-7.35 9.71L12 20.1z" fill="currentColor"/></svg>
+                </button>
+                <button class="list-tile" data-list="sparkle" type="button" aria-label="Sparkle diamond list">
+                  <svg viewBox="0 0 24 24"><path d="M12 3.2l2.15 6.65L20.8 12l-6.65 2.15L12 20.8l-2.15-6.65L3.2 12l6.65-2.15L12 3.2z" fill="currentColor"/></svg>
+                </button>
+                <button class="list-tile" data-list="star" type="button" aria-label="Five-point star list">
+                  <svg viewBox="0 0 24 24"><path d="M12 3.3l2.62 5.31 5.86.85-4.24 4.13 1 5.84L12 16.67l-5.24 2.76 1-5.84-4.24-4.13 5.86-.85L12 3.3z" fill="currentColor"/></svg>
+                </button>
+                <button class="list-tile" data-list="star6" type="button" aria-label="Six-point star list">
+                  <svg viewBox="0 0 24 24"><polygon points="12,2.5 14.7,7.3 20.2,7.3 17.4,12 20.2,16.7 14.7,16.7 12,21.5 9.3,16.7 3.8,16.7 6.6,12 3.8,7.3 9.3,7.3" fill="currentColor"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- POPOVER: Font Family Picker -->
+            <div class="fmt-popover popover-font" id="fontPopover" role="dialog" aria-label="Choose font style" hidden>
+              <div class="font-option-list" id="fontOptionList">
+                <button class="font-option is-active" data-font="Oswald" type="button">
+                  <span class="font-option-sample" style="font-family: 'Oswald', sans-serif;">Oswald</span>
+                  <span class="font-option-check" aria-hidden="true">✓</span>
+                </button>
+                <button class="font-option" data-font="Dancing Script" type="button">
+                  <span class="font-option-sample" style="font-family: 'Dancing Script', cursive; font-size: 20px;">Dancing script</span>
+                  <span class="font-option-check" aria-hidden="true">✓</span>
+                </button>
+                <button class="font-option" data-font="Inter" type="button">
+                  <span class="font-option-sample" style="font-family: 'Inter', sans-serif;">Inter</span>
+                  <span class="font-option-check" aria-hidden="true">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- POPOVER: Text Size Picker -->
+            <div class="fmt-popover popover-size" id="sizePopover" role="dialog" aria-label="Choose text size" hidden>
+              <div class="popover-top-row">
+                <span class="popover-heading">Text size</span>
+                <button class="popover-mini-btn" id="resetSizeBtn" type="button">Reset</button>
+              </div>
+              <div class="size-stepper-row">
+                <button class="size-step-btn" id="sizeMinusBtn" type="button" aria-label="Decrease text size">−</button>
+                <input
+                  type="range"
+                  id="sizeRangeInput"
+                  class="size-range"
+                  min="10"
+                  max="64"
+                  step="1"
+                  value="16"
+                  aria-label="Text size slider"
+                />
+                <button class="size-step-btn" id="sizePlusBtn" type="button" aria-label="Increase text size">+</button>
+                <span class="size-readout" id="sizeReadout">16px</span>
+              </div>
+              <div class="size-presets-grid" id="sizePresetsGrid">
+                <button class="size-preset-btn" data-size="12" type="button">12</button>
+                <button class="size-preset-btn" data-size="14" type="button">14</button>
+                <button class="size-preset-btn is-active" data-size="16" type="button">16</button>
+                <button class="size-preset-btn" data-size="18" type="button">18</button>
+                <button class="size-preset-btn" data-size="20" type="button">20</button>
+                <button class="size-preset-btn" data-size="24" type="button">24</button>
+                <button class="size-preset-btn" data-size="28" type="button">28</button>
+                <button class="size-preset-btn" data-size="32" type="button">32</button>
+                <button class="size-preset-btn" data-size="40" type="button">40</button>
+                <button class="size-preset-btn" data-size="48" type="button">48</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="note-sheet-wrap" id="noteSheetWrap">
+            <div class="note-sheet" id="noteSheet">
+              <div
+                id="noteEditor"
+                class="note-editor"
+                contenteditable="true"
+                role="textbox"
+                aria-multiline="true"
+                aria-label="Write your note"
+                spellcheck="true"
+              ></div>
+              <span class="editor-idle-caret" id="editorIdleCaret" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="save-indicator" id="saveIndicator" aria-live="polite">Saved</div>
+        </section>
+
+        <!-- SCREEN 6: MEDIAWIKI READING ENVIRONMENT -->
+        <section class="view view-reader" id="viewReader" aria-label="Wikipedia Reading Environment" aria-hidden="true">
+          <form class="reader-search-form" id="readerSearchForm" role="search">
+            <div class="reader-search-pill">
+              <svg class="reader-search-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+                <line x1="13.4" y1="13.4" x2="17" y2="17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>
+              <input
+                type="search"
+                id="readerSearchInput"
+                class="reader-search-input"
+                placeholder="Search Wikipedia..."
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Search Wikipedia articles"
+              />
+              <button
+                type="button"
+                id="readerClearBtn"
+                class="reader-clear-btn"
+                aria-label="Clear search"
+                hidden
+              >
+                ×
+              </button>
+              <button type="submit" id="readerSearchBtn" class="reader-go-btn">
+                Read
+              </button>
+            </div>
+          </form>
+
+          <!-- Horizontal matching results strip (shown when multiple results match) -->
+          <div class="reader-results-strip" id="readerResultsStrip" aria-label="Matching Wikipedia articles" hidden></div>
+
+          <!-- Scrollable Article Canvas -->
+          <div class="reader-body" id="readerBody">
+            <div class="reader-welcome" id="readerWelcome">
+              <img
+                src="imgs/MediaWiki-2020-logo.svg.webp"
+                alt=""
+                class="reader-welcome-logo"
+                draggable="false"
+              />
+              <h1 class="reader-welcome-title">Read clearly, without clutter.</h1>
+              <p class="reader-welcome-subtitle">
+                Look up any word, concept, or topic from Wikipedia and save insights straight to your Curio notes.
+              </p>
+              <div class="reader-quick-topics" id="readerQuickTopics">
+                <button type="button" class="reader-topic-chip" data-topic="Serendipity">Serendipity</button>
+                <button type="button" class="reader-topic-chip" data-topic="Epistemology">Epistemology</button>
+                <button type="button" class="reader-topic-chip" data-topic="Curiosity">Curiosity</button>
+                <button type="button" class="reader-topic-chip" data-topic="Renaissance">Renaissance</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 7: NHS MEDICAL TERMS, CONDITIONS, SYMPTOMS & TREATMENTS -->
+        <section class="view view-nhs" id="viewNhs" aria-label="NHS Medical Lookup" aria-hidden="true">
+          <!-- Search Bar -->
+          <form class="nhs-search-form" id="nhsSearchForm" role="search">
+            <div class="nhs-search-pill">
+              <svg class="reader-search-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+                <line x1="13.4" y1="13.4" x2="17" y2="17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>
+              <input
+                type="search"
+                id="nhsSearchInput"
+                class="nhs-search-input"
+                placeholder="Search any disease, symptom, medical term, or treatment..."
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Search medical terms"
+              />
+              <button
+                type="button"
+                id="nhsClearBtn"
+                class="reader-clear-btn"
+                aria-label="Clear medical search"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+          </form>
+
+          <!-- Category Tabs -->
+          <div class="nhs-tabs" id="nhsTabs" role="tablist" aria-label="NHS Categories">
+            <button type="button" role="tab" class="nhs-tab is-active" data-tab="conditions" aria-selected="true">
+              Conditions A–Z
+            </button>
+            <button type="button" role="tab" class="nhs-tab" data-tab="symptoms" aria-selected="false">
+              Symptoms
+            </button>
+            <button type="button" role="tab" class="nhs-tab" data-tab="treatments" aria-selected="false">
+              Tests &amp; Treatments
+            </button>
+          </div>
+
+          <!-- A-Z Alphabet Bar (shown for Conditions A-Z) -->
+          <div class="nhs-alpha-bar" id="nhsAlphaBar" aria-label="Filter conditions by letter"></div>
+
+          <!-- Scrollable List or Structured Article View -->
+          <div class="nhs-body" id="nhsBody"></div>
+        </section>
+
+      </div>
+
+      <!-- =========================================================
+           LOOK OUT DRAWER (Past Notes & Quick Account Actions)
+           ========================================================= -->
+      <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+      <aside class="lookout-drawer" id="lookoutDrawer" aria-label="Saved notes" aria-hidden="true">
+        <div class="drawer-header">
+          <div class="drawer-title-group">
+            <img src="imgs/Notebook app4.png" alt="" class="drawer-icon" width="20" height="20" />
+            <h2 class="drawer-title">Look out</h2>
+          </div>
+          <button class="drawer-close-btn" id="drawerCloseBtn" type="button" aria-label="Close Look out">Close</button>
+        </div>
+
+        <div class="drawer-user-chip" id="drawerUserChip" hidden></div>
+
+        <div class="drawer-list" id="notesList"></div>
+
+        <div class="drawer-footer">
+          <button class="drawer-action-btn" id="replayOnboardingBtn" type="button">Intro</button>
+          <button class="drawer-action-btn" id="signOutBtn" type="button">Presence</button>
+        </div>
+      </aside>
+
+      <!-- Subtle floating status toast (used for Google Auth UI preview) -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    </main>
+  </div>
+
+  <script src="wikipedia.js"></script>
+  <script src="nhs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

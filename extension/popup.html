@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Curio</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="Curio" width="24" height="24" />
+        <span class="brand-name">Curio</span>
+      </div>
+      <div class="header-actions">
+        <button id="toggleSettingsBtn" class="ghost-btn" type="button" title="Settings">
+          Settings
+        </button>
+      </div>
+    </header>
+
+    <div id="statusBar" class="status-bar hidden" role="status"></div>
+
+    <!-- Recent Notes View -->
+    <section id="recentView" class="view">
+      <div class="section-head">
+        <span class="section-title">Last 5 saved</span>
+        <button id="refreshBtn" class="link-btn" type="button">Refresh</button>
+      </div>
+
+      <ul id="notesList" class="notes-list">
+        <li class="empty">Loading recent notes...</li>
+      </ul>
+
+      <footer class="footer">
+        <span class="hint">Highlight text &rarr; Right-click &rarr; Save to Note</span>
+        <a id="openWebLink" href="http://localhost:5173" target="_blank" rel="noopener noreferrer" class="link-btn">
+          Open Web
+        </a>
+      </footer>
+    </section>
+
+    <!-- Settings View -->
+    <section id="settingsView" class="view hidden">
+      <form id="settingsForm" class="settings-form">
+        <label class="field">
+          <span>Supabase URL</span>
+          <input id="supabaseUrlInput" type="url" placeholder="https://xxx.supabase.co" required />
+        </label>
+
+        <label class="field">
+          <span>Publishable / Anon Key</span>
+          <input id="supabaseKeyInput" type="text" placeholder="sb_publishable_... or eyJ..." required />
+        </label>
+
+        <label class="field">
+          <span>Demo User ID (optional UUID)</span>
+          <input id="userIdInput" type="text" placeholder="Leave blank for MVP default" />
+        </label>
+
+        <label class="field">
+          <span>Web App URL</span>
+          <input id="webAppUrlInput" type="url" placeholder="http://localhost:5173" />
+        </label>
+
+        <div class="btn-row">
+          <button id="testBtn" type="button" class="secondary-btn">Test</button>
+          <button type="submit" class="primary-btn">Save settings</button>
+        </div>
+      </form>
+    </section>
+
+    <script src="config.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
